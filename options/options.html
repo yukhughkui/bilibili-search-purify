@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="options.css" />
+  <title>搜索结果净化 · 设置</title>
+</head>
+<body>
+  <main class="op">
+    <header class="op-head">
+      <div>
+        <h1>搜索结果净化 · 设置</h1>
+        <p class="op-sub">改动即时保存，并同步到已打开的 B 站搜索页。所有参数都对应 research/相关性排序与过滤规则设计.md 第 9 节。</p>
+      </div>
+      <label class="op-switch">
+        <input type="checkbox" id="enabled" />
+        <span>总开关</span>
+      </label>
+    </header>
+
+    <section class="op-card">
+      <div class="op-card-head">
+        <h2>过滤强度</h2>
+        <span class="op-tip" id="presetTip">默认 balanced</span>
+      </div>
+      <div class="op-seg" id="preset">
+        <button type="button" data-value="strict">严格</button>
+        <button type="button" data-value="balanced">平衡</button>
+        <button type="button" data-value="lenient">宽松</button>
+      </div>
+      <p class="op-hint">严格：隐藏零相关与广告，宁可少留；平衡：默认；宽松：零相关沉底不隐藏，广告只降权，兜底座 10 条。</p>
+    </section>
+
+    <div id="groups"></div>
+
+    <section class="op-card">
+      <div class="op-card-head">
+        <h2>数据</h2>
+        <span class="op-tip" id="savedTip"></span>
+      </div>
+      <div class="op-actions">
+        <button type="button" class="op-btn" id="export">导出设置 JSON</button>
+        <button type="button" class="op-btn" id="import">导入设置</button>
+        <input type="file" id="importFile" accept="application/json" hidden />
+        <button type="button" class="op-btn" id="reset">恢复默认</button>
+        <button type="button" class="op-btn op-btn-primary" id="openSearch">打开 B 站搜索页</button>
+      </div>
+      <p class="op-hint" id="blacklistInfo">本地黑名单：0 条</p>
+    </section>
+  </main>
+
+  <script src="../shared/config.js"></script>
+  <script src="../shared/settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

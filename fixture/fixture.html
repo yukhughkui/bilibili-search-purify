@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>搜索结果净化 · 夹具验证页</title>
+  <link rel="stylesheet" href="../render/ui.css" />
+  <style>
+    :root {
+      --bg-page: #f6f7f8;
+      --bg-card: #fff;
+      --text-1: #18191c;
+      --text-2: #61666d;
+      --text-3: #9499a0;
+      --border: #e3e5e7;
+      --brand-pink: #fb7299;
+      --brand-blue: #00aeec;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-page: #17181a;
+        --bg-card: #212226;
+        --text-1: #e3e5e7;
+        --text-2: #a2a7ae;
+        --text-3: #71767c;
+        --border: #2f3134;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-page);
+      color: var(--text-1);
+      font-family: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      line-height: 20px;
+    }
+    .fx-top { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 12px 24px; }
+    .fx-top h1 { font-size: 16px; margin: 0 0 2px; }
+    .fx-top p { margin: 0; color: var(--text-3); font-size: 12px; }
+    .fx-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .fx-bar select, .fx-bar button {
+      height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--bg-card); color: var(--text-1); font-family: inherit; font-size: 12px; cursor: pointer;
+    }
+    .fx-bar button.is-active { border-color: var(--brand-pink); color: var(--brand-pink); }
+    .fx-toggles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; color: var(--text-2); font-size: 12px; }
+    .fx-toggles label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+    .fx-debug {
+      margin: 12px 24px 0; padding: 10px 12px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text-2); font-size: 12px;
+    }
+    .fx-debug b { color: var(--text-1); font-weight: 500; }
+    .fx-terms { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .fx-term { padding: 0 6px; border: 1px solid var(--border); border-radius: 4px; color: var(--text-2); font-size: 11px; line-height: 16px; }
+    .fx-term span { color: var(--text-3); margin-left: 4px; }
+    .fx-main { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 20px; padding: 16px 24px 60px; align-items: start; }
+    .fx-official { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .fx-official h2, .fx-column h2 { font-size: 13px; margin: 0 0 8px; color: var(--text-2); font-weight: 500; }
+    .fx-row { display: flex; gap: 8px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 12px; line-height: 18px; }
+    .fx-row:first-of-type { border-top: none; }
+    .fx-rank { flex: 0 0 22px; color: var(--text-3); text-align: right; }
+    .fx-row-title { flex: 1 1 auto; min-width: 0; }
+    .fx-row-meta { color: var(--text-3); font-size: 11px; }
+    .fx-ad { color: #ff8a3d; border: 1px solid rgba(255, 138, 61, 0.4); border-radius: 4px; padding: 0 4px; font-size: 11px; margin-left: 4px; }
+    .fx-note { margin: 0 0 10px; color: var(--text-3); font-size: 12px; }
+    #bc-mount-host { min-height: 200px; }
+    .fx-native-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px 16px;
+    }
+    .fx-native-card {
+      position: relative;
+      min-width: 0;
+      background: transparent;
+      border-radius: 6px;
+    }
+    .fx-native-cover-link {
+      display: block;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #d9e3ea;
+    }
+    .fx-native-cover-link img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .fx-native-duration {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      padding: 0 4px;
+      border-radius: 2px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 11px;
+      line-height: 16px;
+    }
+    .fx-native-title {
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--text-1);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 40px;
+    }
+    .fx-native-meta { margin-top: 2px; color: var(--text-3); font-size: 12px; line-height: 18px; }
+    .fx-native-ad {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      padding: 0 4px;
+      border-radius: 2px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      font-size: 11px;
+      line-height: 16px;
+    }
+    @media (max-width: 980px) {
+      .fx-main { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="fx-top">
+    <h1>搜索结果净化 · 夹具验证页</h1>
+    <p>不连 B 站接口，用本地夹具数据跑通：查询理解 → 相关性打分 → 七条规则 → 自建列表 → 解释 → 设置生效。设置写入 localStorage。</p>
+    <div class="fx-bar">
+      <label>查询
+        <select id="query"></select>
+      </label>
+      <span id="presetGroup"></span>
+      <label>排序偏好
+        <select id="sortPref">
+          <option value="relevance">相关优先</option>
+          <option value="new">新发布</option>
+          <option value="quality">互动质量</option>
+        </select>
+      </label>
+      <button type="button" id="rerun">重新排序</button>
+      <button type="button" id="reset">恢复默认设置</button>
+    </div>
+    <div class="fx-toggles" id="toggles"></div>
+  </header>
+
+  <section class="fx-debug" id="debug">等待运行…</section>
+
+  <main class="fx-main">
+    <section class="fx-official">
+      <h2>B 站官方顺序（原样，不修改）</h2>
+      <p class="fx-note">这就是本次夹具“官方给的结果”，观察插件把哪些条目前移、哪些隐藏。</p>
+      <div id="official"></div>
+    </section>
+    <section class="fx-column">
+      <h2>① 原生卡就地改造（默认路径）</h2>
+      <p class="fx-note">下面是一组模拟 B 站原生卡：封面、时长、UP 主、播放量都由“页面”提供。插件只隐藏广告/无关项、用 order 重排、挂角标。</p>
+      <div class="fx-native-list" id="bc-native-list"></div>
+      <h2 style="margin-top: 22px;">② 自建列表（结构失配时的降级路径）</h2>
+      <div id="bc-mount-host"></div>
+    </section>
+  </main>
+
+  <script src="../shared/config.js"></script>
+  <script src="../shared/dictionary.js"></script>
+  <script src="../shared/settings.js"></script>
+  <script src="../shared/query.js"></script>
+  <script src="../shared/expand-loader.js"></script>
+  <script src="../shared/stats.js"></script>
+  <script src="../shared/rules.js"></script>
+  <script src="../shared/ranker.js"></script>
+  <script src="../render/render.js"></script>
+  <script src="../content/native.js"></script>
+  <script src="fixture-data.js"></script>
+  <script src="real-snapshot.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

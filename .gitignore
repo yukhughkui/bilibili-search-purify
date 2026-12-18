@@ -1,0 +1,29 @@
+# 依赖与构建产物
+node_modules/
+package-lock.json
+dist/
+*.zip
+
+# 工具与编辑器
+.trae/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 登录态保存的整页快照（含账号信息，仅供本地回归）
+电脑推荐-哔哩哔哩_bilibili.html
+电脑推荐-哔哩哔哩_bilibili_files/
+
+# 用户本人浏览器截图（含账号头像与浏览器标签）
+research/screenshots/史家双壁-用户截图-综合页1.png
+
+# 临时抓取数据：接口/页面原文、跑批原始结果、压缩的原始 HTML
+research/evidence/*.json
+research/script-bench/fixtures/*.json
+research/script-bench/fixtures/raw/
+research/script-bench/out/results.json
+research/tmp/
+tmp/
+*.log

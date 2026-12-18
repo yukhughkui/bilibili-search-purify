@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "B 站搜索结果净化",
+  "version": "0.1.0",
+  "description": "按字面相关性重排 B 站网页搜索结果，过滤广告与零相关推荐，每条结果都可以解释为什么排在这里。",
+  "minimum_chrome_version": "111",
+  "permissions": ["storage"],
+  "host_permissions": ["https://search.bilibili.com/*"],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://search.bilibili.com/*"],
+      "js": ["content/main-world.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://search.bilibili.com/*"],
+      "js": [
+        "shared/config.js",
+        "shared/dictionary.js",
+        "shared/settings.js",
+        "shared/query.js",
+        "shared/expand-loader.js",
+        "shared/stats.js",
+        "shared/rules.js",
+        "shared/ranker.js",
+        "render/render.js",
+        "content/native.js",
+        "content/adapter.js",
+        "content/content.js"
+      ],
+      "css": ["render/ui.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "搜索结果净化",
+    "default_popup": "popup/popup.html"
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["query-expand/query-expand.js", "query-expand/data/words.js", "query-expand/data/variants.js", "query-expand/data/pinyin.js"],
+      "matches": ["https://search.bilibili.com/*"]
+    }
+  ]
+}

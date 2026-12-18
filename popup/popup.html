@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="popup.css" />
+  <title>搜索结果净化</title>
+</head>
+<body>
+  <div class="pp">
+    <header class="pp-head">
+      <div class="pp-title">搜索结果净化</div>
+      <label class="pp-switch" title="总开关">
+        <input type="checkbox" id="enabled" />
+        <span class="pp-switch-track"><span class="pp-switch-thumb"></span></span>
+        <span class="pp-switch-text">已开启</span>
+      </label>
+    </header>
+
+    <section class="pp-row">
+      <div class="pp-label">过滤强度</div>
+      <div class="pp-seg" id="preset" role="group" aria-label="过滤强度">
+        <button type="button" data-value="strict">严格</button>
+        <button type="button" data-value="balanced">平衡</button>
+        <button type="button" data-value="lenient">宽松</button>
+      </div>
+      <div class="pp-hint" id="presetHint">隐藏零相关与广告</div>
+    </section>
+
+    <section class="pp-row">
+      <label class="pp-line">
+        <span class="pp-label">保留商单内容</span>
+        <input type="checkbox" id="keepAds" />
+      </label>
+      <div class="pp-hint">开启后广告标灰排到底部，不再隐藏</div>
+    </section>
+
+    <section class="pp-row">
+      <div class="pp-label">排序偏好</div>
+      <div class="pp-seg" id="sortPref" role="group" aria-label="排序偏好">
+        <button type="button" data-value="relevance">相关优先</button>
+        <button type="button" data-value="new">新发布</button>
+        <button type="button" data-value="quality">互动质量</button>
+      </div>
+    </section>
+
+    <section class="pp-status" id="status">正在读取当前页面…</section>
+
+    <footer class="pp-foot">
+      <button type="button" class="pp-btn" id="restore">↩ 恢复官方顺序（本次）</button>
+      <button type="button" class="pp-btn pp-btn-primary" id="more">更多设置 ›</button>
+    </footer>
+  </div>
+
+  <script src="../shared/config.js"></script>
+  <script src="../shared/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

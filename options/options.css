@@ -1,0 +1,249 @@
+:root {
+  --bg-page: #f6f7f8;
+  --bg-card: #fff;
+  --bg-subtle: #f6f7f8;
+  --text-1: #18191c;
+  --text-2: #61666d;
+  --text-3: #9499a0;
+  --border: #e3e5e7;
+  --brand-pink: #fb7299;
+  --brand-blue: #00aeec;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-page: #17181a;
+    --bg-card: #212226;
+    --bg-subtle: #1c1d20;
+    --text-1: #e3e5e7;
+    --text-2: #a2a7ae;
+    --text-3: #71767c;
+    --border: #2f3134;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-1);
+  font-family: -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.op {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+}
+
+.op-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.op-head h1 {
+  font-size: 20px;
+  line-height: 28px;
+  margin: 0 0 4px;
+}
+
+.op-sub {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 12px;
+  max-width: 640px;
+}
+
+.op-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.op-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.op-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.op-card h2 {
+  font-size: 13px;
+  line-height: 20px;
+  margin: 0;
+  color: var(--text-2);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.op-tip {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.op-seg {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.op-seg button {
+  min-width: 72px;
+  height: 30px;
+  border: none;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.op-seg button:first-child {
+  border-left: none;
+}
+
+.op-seg button.is-active {
+  background: var(--bg-subtle);
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.op-hint {
+  margin: 8px 0 0;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.op-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+}
+
+.op-field:first-of-type {
+  border-top: none;
+}
+
+.op-field-label {
+  min-width: 0;
+}
+
+.op-field-name {
+  color: var(--text-1);
+}
+
+.op-field-hint {
+  color: var(--text-3);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.op-field input[type='number'],
+.op-field select {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.op-field input[type='checkbox'] {
+  justify-self: end;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand-pink);
+}
+
+.op-rule {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 120px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.op-rule:first-of-type {
+  border-top: none;
+}
+
+.op-rule input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand-pink);
+}
+
+.op-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.op-btn {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-1);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.op-btn:hover {
+  background: var(--bg-subtle);
+}
+
+.op-btn-primary {
+  border-color: var(--brand-pink);
+  color: var(--brand-pink);
+}
+
+.op-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(24, 25, 28, 0.9);
+  color: #fff;
+  font-size: 12px;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+  pointer-events: none;
+}
+
+.op-toast.is-show {
+  opacity: 1;
+}

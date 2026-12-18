@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>搜索结果净化 · 界面原型</title>
+<style>
+/* ============================================================
+   0. Design Token —— 全部取自 B 站现有色板，不引入新品牌色
+   ============================================================ */
+:root{
+  --bg-page:#F6F7F8;
+  --bg-card:#FFFFFF;
+  --bg-hover:#F1F2F3;
+  --bg-subtle:#F6F7F8;
+  --text-1:#18191C;
+  --text-2:#61666D;
+  --text-3:#9499A0;
+  --border:#E3E5E7;
+  --line:#F1F2F3;
+  --pink:#FB7299;
+  --blue:#00AEEC;
+  --warn:#FF8A3D;
+  --danger:#F45A5A;
+  --shadow:0 2px 8px rgba(0,0,0,.06);
+  --shadow-lg:0 4px 20px rgba(0,0,0,.10);
+}
+[data-theme="dark"]{
+  --bg-page:#17181A;
+  --bg-card:#212226;
+  --bg-hover:#2A2B2F;
+  --bg-subtle:#1C1D20;
+  --text-1:#E3E5E7;
+  --text-2:#A2A7AE;
+  --text-3:#71767C;
+  --border:#2F3134;
+  --line:#2A2B2F;
+  --shadow:0 2px 8px rgba(0,0,0,.40);
+  --shadow-lg:0 4px 20px rgba(0,0,0,.55);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg-page);
+  color:var(--text-1);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  transition:background .2s,color .2s;
+}
+button{font-family:inherit;cursor:pointer;}
+::selection{background:#FB729944;}
+
+/* ============================================================
+   1. 站点外壳（模拟 B 站顶栏，非插件部分）
+   ============================================================ */
+.site-header{
+  height:56px;background:var(--bg-card);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;padding:0 24px;gap:20px;position:relative;z-index:6;
+}
+.logo{
+  width:70px;height:26px;border-radius:4px;background:var(--pink);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:13px;font-weight:600;letter-spacing:.5px;flex:none;
+}
+.searchbox{display:flex;flex:0 1 460px;}
+.searchbox input{
+  flex:1;height:34px;padding:0 12px;border:1px solid var(--border);border-right:0;
+  border-radius:8px 0 0 8px;background:var(--bg-subtle);color:var(--text-1);
+  font-size:13px;font-family:inherit;outline:none;
+}
+.searchbox input:focus{border-color:var(--blue);}
+.searchbox .go{
+  height:34px;padding:0 18px;border:1px solid var(--blue);background:var(--blue);
+  color:#fff;border-radius:0 8px 8px 0;font-size:13px;
+}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:13px;color:var(--text-2);}
+.plugin-btn{
+  width:30px;height:30px;border-radius:8px;border:1px solid var(--border);
+  background:var(--bg-card);color:var(--pink);display:flex;align-items:center;
+  justify-content:center;font-size:13px;font-weight:700;position:relative;
+}
+.plugin-btn::after{
+  content:"";position:absolute;right:-1px;top:-1px;width:7px;height:7px;
+  border-radius:50%;background:var(--pink);border:1.5px solid var(--bg-card);
+}
+
+/* ============================================================
+   2. 页面骨架
+   ============================================================ */
+.page{max-width:1160px;margin:0 auto;padding:0 24px 80px;}
+
+/* ---- L0 横幅 ---- */
+.clean-bar{
+  display:flex;align-items:center;gap:10px;min-height:40px;
+  margin:12px 0;padding:8px 12px;
+  background:var(--bg-subtle);border:1px solid var(--border);border-radius:8px;
+  font-size:13px;color:var(--text-2);
+  transition:background .2s,border-color .2s;
+}
+.clean-bar[hidden]{display:none;}
+.clean-bar .dot{width:6px;height:6px;border-radius:50%;background:var(--pink);flex:none;}
+.clean-bar .bar-main{color:var(--text-1);}
+.clean-bar .bar-main b{font-weight:500;}
+.clean-bar .link{
+  background:none;border:0;padding:0;color:var(--blue);font-size:13px;
+}
+.clean-bar .link:hover{text-decoration:underline;}
+.clean-bar .spacer{flex:1;}
+.clean-bar .ghost{
+  background:none;border:1px solid transparent;border-radius:6px;
+  padding:3px 8px;font-size:13px;color:var(--text-2);
+}
+.clean-bar .ghost:hover{background:var(--bg-hover);color:var(--text-1);}
+.clean-bar .count{
+  background:none;border:0;padding:0;color:var(--text-1);font-size:13px;
+  display:inline-flex;align-items:center;gap:4px;
+}
+.clean-bar .count:hover{color:var(--blue);}
+.chev{display:inline-block;transition:transform .2s;font-size:10px;color:var(--text-3);}
+.chev.up{transform:rotate(180deg);}
+
+/* 首次使用 / 次级提示行 */
+.clean-bar.sub{min-height:34px;font-size:12px;color:var(--text-2);background:transparent;border-style:dashed;}
+.clean-bar.warnbar{background:#FF8A3D14;border-color:#FF8A3D55;}
+.clean-bar.warnbar .dot{background:var(--warn);}
+.clean-bar.warnbar .bar-main{color:var(--text-1);}
+
+/* ---- 被隐藏条目区 ---- */
+.hidden-panel{
+  background:var(--bg-subtle);border:1px solid var(--border);border-radius:8px;
+  padding:12px 16px;margin:-4px 0 12px;animation:fade .2s ease-out;
+}
+.hidden-panel[hidden]{display:none;}
+.hidden-head{display:flex;align-items:baseline;gap:10px;font-size:12px;color:var(--text-3);margin-bottom:8px;}
+.hidden-head b{color:var(--text-1);font-size:13px;font-weight:500;}
+.hidden-row{
+  display:flex;align-items:center;gap:10px;padding:7px 0;
+  border-top:1px solid var(--border);font-size:13px;
+}
+.hidden-row:first-of-type{border-top:0;}
+.hidden-row .why{color:var(--text-3);font-size:12px;flex:none;}
+.hidden-row .t{
+  color:var(--text-3);text-decoration:line-through;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;
+}
+.hidden-row .undo{
+  background:none;border:0;color:var(--blue);font-size:12px;padding:0;flex:none;
+}
+.hidden-row.done .t{color:var(--text-2);text-decoration:none;}
+.hidden-row.done .undo{color:var(--text-3);cursor:default;}
+
+/* ---- 结果列表 ---- */
+.result-list{display:flex;flex-direction:column;}
+.result-list[hidden]{display:none;}
+
+.item{padding:0;}
+.card{
+  display:flex;gap:16px;padding:12px 0;position:relative;
+  border-bottom:1px solid var(--line);
+}
+.card:hover .title{color:var(--blue);}
+.card:hover .cover{transform:translateY(-2px);}
+.cover{
+  width:172px;height:108px;border-radius:6px;flex:none;position:relative;
+  overflow:hidden;transition:transform .2s ease-out;
+  background:linear-gradient(135deg,#dfe3e8,#c9cfd6);
+}
+[data-theme="dark"] .cover{filter:brightness(.72);}
+.cover .ph{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#ffffffaa;font-size:11px;letter-spacing:1px;
+}
+.cover .dur{
+  position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;
+  font-size:11px;line-height:1.4;padding:0 4px;border-radius:2px;
+}
+.c1{background:linear-gradient(135deg,#cfe3ff,#a8c8f0);}
+.c2{background:linear-gradient(135deg,#ffe0e8,#f6bcce);}
+.c3{background:linear-gradient(135deg,#d8f0e4,#aedbc6);}
+.c4{background:linear-gradient(135deg,#efe2ff,#cdb6ee);}
+.c5{background:linear-gradient(135deg,#ffe9cc,#f5cf9a);}
+.c6{background:linear-gradient(135deg,#d9ecf7,#aed3e8);}
+.c7{background:linear-gradient(135deg,#e6e6ea,#c6c6cf);}
+.c8{background:linear-gradient(135deg,#f0e6d8,#d9c7ae);}
+.c9{background:linear-gradient(135deg,#dff0f4,#b4dde6);}
+
+.info{min-width:0;flex:1;}
+.title{
+  font-size:15px;line-height:22px;font-weight:500;margin:0 0 6px;
+  padding-right:96px;color:var(--text-1);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  transition:color .15s;
+}
+.title em{color:var(--blue);font-style:normal;}
+.desc{
+  font-size:13px;line-height:20px;color:var(--text-2);margin:0 0 8px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.meta{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--text-3);flex-wrap:wrap;}
+.meta .up{color:var(--text-2);}
+.meta .sep{width:1px;height:10px;background:var(--border);}
+.tagline{
+  display:inline-flex;align-items:center;height:18px;padding:0 4px;border-radius:2px;
+  background:var(--bg-hover);color:var(--text-2);font-size:11px;
+}
+.rank-shift{font-size:12px;color:var(--text-2);background:none;border:0;padding:0;}
+
+/* ---- L1 胶囊 ---- */
+.badge{
+  position:absolute;right:0;top:10px;height:22px;padding:0 8px;
+  display:inline-flex;align-items:center;gap:5px;
+  border:1px solid var(--border);border-radius:999px;background:var(--bg-card);
+  font-size:12px;line-height:1;color:var(--text-2);white-space:nowrap;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.badge:hover{background:var(--bg-hover);border-color:var(--text-3);}
+.badge .n{color:var(--text-1);font-weight:500;}
+.badge[aria-expanded="true"]{border-color:var(--blue);color:var(--blue);}
+.badge[aria-expanded="true"] .n{color:var(--blue);}
+.badge .tail{color:var(--text-3);}
+.badge.mk-phrase .tail{color:var(--blue);}
+.badge.mk-syn .tail{color:var(--text-2);}
+.badge.mk-down .tail{color:var(--warn);}
+.badge.mk-keep{color:var(--text-3);}
+.badge.mk-keep .n{color:var(--text-3);}
+
+/* ---- L2 解释面板 ---- */
+.explain{
+  border-bottom:1px dashed var(--border);
+  padding:12px 0 14px;display:grid;grid-template-columns:1fr 240px;gap:28px;
+}
+.explain[hidden]{display:none;}
+.ex-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  font-size:12px;color:var(--text-3);margin-bottom:8px;letter-spacing:.2px;
+}
+.ex-head .pos{color:var(--text-2);}
+.ex-head .pos b{color:var(--blue);font-weight:500;}
+.hit{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:22px;color:var(--text-2);}
+.hit .term{color:var(--text-1);}
+.hit .where{font-size:12px;color:var(--text-3);}
+.hit .plus{margin-left:auto;color:var(--blue);font-size:12px;flex:none;}
+.hit.neg .plus{color:var(--warn);}
+.hit .plus.zero{color:var(--text-3);}
+.ex-note{font-size:12px;color:var(--text-3);margin-top:6px;line-height:1.7;}
+
+.bars{font-size:12px;color:var(--text-3);}
+.bar-row{display:flex;align-items:center;gap:8px;height:22px;}
+.bar-row .k{width:34px;flex:none;color:var(--text-2);}
+.bar-track{
+  flex:1;height:6px;border-radius:3px;background:var(--bg-hover);position:relative;overflow:hidden;
+}
+.bar-track::after{
+  content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--border);
+}
+.bar-fill{
+  position:absolute;left:50%;top:0;bottom:0;border-radius:3px;background:var(--blue);
+  transition:width .3s ease-out;
+}
+.bar-fill.neg{left:auto;right:50%;background:var(--warn);}
+.bar-row .v{width:38px;text-align:right;flex:none;color:var(--text-2);}
+
+.ex-foot{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;}
+.mini{
+  height:26px;padding:0 10px;border:1px solid var(--border);border-radius:6px;
+  background:transparent;color:var(--text-2);font-size:12px;
+}
+.mini:hover{background:var(--bg-hover);color:var(--text-1);}
+.mini.primary{color:var(--blue);border-color:var(--blue);}
+
+/* ---- 折叠组 ---- */
+.fold{border-bottom:1px solid var(--line);padding:10px 0;}
+.fold-head{
+  display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2);
+  background:none;border:0;padding:4px 0;
+}
+.fold-head:hover{color:var(--blue);}
+.fold-list{padding:4px 0 0 0;}
+.fold-row{
+  display:flex;gap:12px;align-items:center;font-size:12px;color:var(--text-3);
+  padding:5px 0;
+}
+.fold-row .t{color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ---- 加载 / 加深 ---- */
+.loading-strip{
+  display:flex;align-items:center;gap:8px;height:32px;font-size:12px;
+  color:var(--text-3);border-bottom:1px dashed var(--border);
+}
+.loading-strip[hidden]{display:none;}
+.ring{
+  width:12px;height:12px;border-radius:50%;flex:none;
+  border:1.5px solid var(--border);border-top-color:var(--blue);
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes fade{from{opacity:0;transform:translateY(-2px);}to{opacity:1;transform:none;}}
+
+/* ---- 无结果态 ---- */
+.empty{
+  border:1px solid var(--border);border-radius:8px;background:var(--bg-card);
+  padding:24px;margin-bottom:12px;
+}
+.empty h2{margin:0 0 8px;font-size:15px;font-weight:500;color:var(--text-1);line-height:1.6;}
+.empty p{margin:0 0 16px;font-size:13px;color:var(--text-2);line-height:1.7;}
+.empty .acts{display:flex;gap:8px;flex-wrap:wrap;}
+.btn{
+  height:32px;padding:0 14px;border-radius:8px;font-size:13px;
+  border:1px solid var(--border);background:var(--bg-card);color:var(--text-2);
+}
+.btn:hover{border-color:var(--text-3);color:var(--text-1);}
+.btn.primary{background:var(--pink);border-color:var(--pink);color:#fff;}
+.btn.primary:hover{filter:brightness(1.04);}
+.backfill-note{font-size:12px;color:var(--text-3);margin:0 0 4px;}
+
+/* ---- 降级态 ---- */
+.degraded-placeholder{
+  border:1px dashed var(--border);border-radius:8px;padding:16px;
+  font-size:12px;color:var(--text-3);margin-top:8px;text-align:center;
+}
+
+/* ============================================================
+   3. 设置：popup（第一层）+ 侧栏抽屉（第二层）
+   ============================================================ */
+.popup{
+  position:absolute;top:50px;right:0;width:340px;background:var(--bg-card);
+  border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);
+  padding:4px;z-index:30;display:none;
+}
+.popup.open{display:block;animation:fade .16s ease-out;}
+.popup-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 12px 10px;border-bottom:1px solid var(--line);
+}
+.popup-head .t{font-size:14px;font-weight:500;}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;}
+.row + .row{border-top:1px solid var(--line);}
+.row .lbl{font-size:13px;color:var(--text-1);}
+.row .sub{font-size:12px;color:var(--text-3);margin-top:2px;}
+.row .val{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:4px;}
+.seg{
+  display:inline-flex;background:var(--bg-hover);border-radius:6px;padding:2px;gap:2px;
+}
+.seg button{
+  border:0;background:transparent;font-size:12px;color:var(--text-2);
+  height:24px;padding:0 9px;border-radius:4px;
+}
+.seg button[aria-pressed="true"]{background:var(--bg-card);color:var(--text-1);box-shadow:0 1px 2px rgba(0,0,0,.08);}
+.switch{
+  width:36px;height:20px;border-radius:999px;background:var(--border);position:relative;
+  border:0;transition:background .18s;flex:none;
+}
+.switch::after{
+  content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
+  background:#fff;transition:transform .18s;box-shadow:0 1px 2px rgba(0,0,0,.2);
+}
+.switch[aria-checked="true"]{background:var(--pink);}
+.switch[aria-checked="true"]::after{transform:translateX(16px);}
+.popup-foot{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 12px;border-top:1px solid var(--line);font-size:12px;
+}
+.popup-foot .link{background:none;border:0;color:var(--blue);font-size:12px;padding:0;}
+.popup-foot .link:hover{text-decoration:underline;}
+
+.drawer{
+  position:fixed;top:0;right:0;height:100vh;width:420px;max-width:92vw;
+  background:var(--bg-card);border-left:1px solid var(--border);
+  transform:translateX(102%);transition:transform .25s ease-out;
+  z-index:40;overflow-y:auto;box-shadow:-8px 0 28px rgba(0,0,0,.08);
+}
+.drawer.open{transform:none;}
+.drawer-head{
+  position:sticky;top:0;background:var(--bg-card);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;padding:14px 20px;z-index:2;
+}
+.drawer-head .t{font-size:15px;font-weight:500;}
+.x{
+  width:26px;height:26px;border:0;background:transparent;border-radius:6px;
+  color:var(--text-2);font-size:16px;line-height:1;
+}
+.x:hover{background:var(--bg-hover);}
+.group{padding:16px 20px;border-bottom:1px solid var(--line);}
+.group-title{font-size:12px;color:var(--text-3);letter-spacing:.5px;margin-bottom:10px;}
+.rule{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);}
+.rule:first-of-type{border-top:0;padding-top:0;}
+.rule .body{flex:1;min-width:0;}
+.rule .name{font-size:13px;color:var(--text-1);display:flex;align-items:center;gap:8px;}
+.rule .hint{font-size:12px;color:var(--text-3);margin-top:3px;line-height:1.6;}
+.rule .mode{font-size:11px;color:var(--text-2);border:1px solid var(--border);border-radius:4px;padding:0 5px;height:18px;display:inline-flex;align-items:center;}
+.rule .mode.danger{color:var(--warn);border-color:#FF8A3D66;}
+.num{
+  width:52px;height:26px;border:1px solid var(--border);border-radius:6px;
+  background:var(--bg-subtle);color:var(--text-1);font-size:12px;padding:0 8px;
+  font-family:inherit;text-align:right;
+}
+details.adv{margin-top:10px;}
+details.adv summary{
+  font-size:12px;color:var(--text-2);cursor:pointer;list-style:none;
+  display:flex;align-items:center;gap:6px;
+}
+details.adv summary::-webkit-details-marker{display:none;}
+details.adv summary::before{content:"▸";font-size:10px;color:var(--text-3);}
+details.adv[open] summary::before{content:"▾";}
+.param{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;font-size:12px;color:var(--text-2);}
+.param .pn{color:var(--text-1);font-size:12px;}
+.param .pd{color:var(--text-3);font-size:11px;margin-top:2px;}
+
+/* ============================================================
+   4. 「为什么？」只读页（浮层）
+   ============================================================ */
+.mask{
+  position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:50;
+  display:none;align-items:center;justify-content:center;padding:24px;
+}
+.mask.open{display:flex;animation:fade .16s ease-out;}
+.dialog{
+  width:640px;max-height:82vh;overflow:auto;background:var(--bg-card);
+  border-radius:12px;padding:24px 28px;box-shadow:var(--shadow-lg);
+}
+.dialog h2{margin:0 0 4px;font-size:17px;font-weight:500;}
+.dialog .lead{font-size:13px;color:var(--text-2);margin:0 0 20px;line-height:1.7;}
+.dialog h3{font-size:13px;font-weight:500;margin:20px 0 8px;color:var(--text-1);}
+.dialog ul{margin:0;padding-left:18px;font-size:13px;color:var(--text-2);line-height:1.9;}
+.dialog .lim{
+  background:var(--bg-subtle);border-radius:8px;padding:12px 14px;
+  font-size:13px;color:var(--text-2);line-height:1.8;margin-top:8px;
+}
+.dialog .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;}
+
+/* ============================================================
+   5. 原型控制台（不是产品的一部分）
+   ============================================================ */
+.console{
+  position:fixed;left:16px;bottom:16px;z-index:60;
+  background:var(--bg-card);border:1px dashed var(--text-3);border-radius:10px;
+  padding:10px 12px;box-shadow:var(--shadow-lg);font-size:12px;max-width:250px;
+}
+.console .ct{font-size:11px;color:var(--text-3);letter-spacing:.5px;margin-bottom:8px;}
+.console .cbtns{display:flex;flex-wrap:wrap;gap:6px;}
+.console .cbtns button{
+  height:24px;padding:0 8px;border-radius:6px;border:1px solid var(--border);
+  background:var(--bg-subtle);color:var(--text-2);font-size:11px;
+}
+.console .cbtns button:hover{border-color:var(--text-3);color:var(--text-1);}
+.console .cbtns button.on{background:var(--pink);border-color:var(--pink);color:#fff;}
+
+/* 交互标注 */
+.notes{max-width:1160px;margin:32px auto 0;padding:0 24px 60px;}
+.notes-in{
+  border:1px dashed var(--text-3);border-radius:10px;padding:18px 20px;
+  font-size:12px;color:var(--text-2);line-height:1.9;
+}
+.notes-in h3{margin:0 0 10px;font-size:13px;color:var(--text-1);font-weight:500;}
+.notes-in code{
+  background:var(--bg-hover);border-radius:3px;padding:1px 5px;
+  font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--text-1);
+}
+.notes-in ol{margin:0;padding-left:18px;}
+.notes-in li{margin-bottom:4px;}
+
+@media (max-width:940px){
+  .clean-bar{flex-wrap:wrap;height:auto;}
+  .clean-bar .spacer{display:none;}
+  .explain{grid-template-columns:1fr;gap:12px;}
+  .title{padding-right:0;padding-bottom:26px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ========== 站点顶栏（原生部分） ========== -->
+<header class="site-header">
+  <div class="logo">bilibili</div>
+  <div class="searchbox">
+    <input id="q" value="iPhone 相册 去重" aria-label="搜索">
+    <button class="go">搜索</button>
+  </div>
+  <div class="header-right">
+    <span>消息</span><span>动态</span><span>收藏</span>
+    <button class="plugin-btn" id="pluginBtn" title="搜索结果净化">净</button>
+  </div>
+
+  <!-- 第一层：popup -->
+  <div class="popup" id="popup" role="dialog" aria-label="搜索结果净化 快捷设置">
+    <div class="popup-head">
+      <span class="t">搜索结果净化</span>
+      <button class="switch" aria-checked="true" role="switch" data-switch="master"></button>
+    </div>
+    <div class="row">
+      <div>
+        <div class="lbl">过滤强度</div>
+        <div class="sub" id="strengthSub">隐藏零相关与广告</div>
+      </div>
+      <div class="seg" data-seg="strength">
+        <button aria-pressed="false" data-v="strict">严格</button>
+        <button aria-pressed="true" data-v="balanced">平衡</button>
+        <button aria-pressed="false" data-v="lenient">宽松</button>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <div class="lbl">保留商单内容</div>
+        <div class="sub">开启后广告标灰、排到底部</div>
+      </div>
+      <button class="switch" aria-checked="false" role="switch" data-switch="ad"></button>
+    </div>
+    <div class="row">
+      <div><div class="lbl">排序偏好</div></div>
+      <div class="seg" data-seg="sort">
+        <button aria-pressed="true" data-v="rel">相关优先</button>
+        <button aria-pressed="false" data-v="new">新</button>
+        <button aria-pressed="false" data-v="qual">质量</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="lbl">按 UP 主屏蔽</div>
+      <div class="val">3 位 ›</div>
+    </div>
+    <div class="row">
+      <div class="lbl">白名单</div>
+      <div class="val">2 条 ›</div>
+    </div>
+    <div class="popup-foot">
+      <button class="link" id="restoreFromPopup">↩ 恢复官方顺序</button>
+      <button class="link" id="openDrawer">更多设置 ›</button>
+    </div>
+  </div>
+</header>
+
+<!-- ========== 结果区 ========== -->
+<main class="page">
+
+  <div class="clean-bar" id="bar" role="status" aria-live="polite">
+    <span class="dot"></span>
+    <span class="bar-main">已按相关性重排 <b id="barTotal">42</b> 条 · 隐藏 <button class="count" id="countBtn"><b id="barHidden">3</b> 条 <span class="chev">▾</span></button></span>
+    <span class="spacer"></span>
+    <button class="link" id="whyBtn">为什么？</button>
+    <button class="ghost" id="restoreBtn">↩ 恢复官方顺序</button>
+  </div>
+
+  <!-- 首次使用提示（S6，出现一次） -->
+  <div class="clean-bar sub" id="firstUseBar">
+    <span>第一次使用？看看它是怎么排的 →</span>
+    <span class="spacer"></span>
+    <button class="ghost" id="dismissFirst">知道了</button>
+  </div>
+
+  <!-- 被隐藏条目（L0 展开） -->
+  <div class="hidden-panel" id="hiddenPanel" hidden>
+    <div class="hidden-head">
+      <b>已隐藏 <span id="hiddenCount">3</span> 条</b>
+      <span id="hiddenBreakdown">广告 1 · 无关 1 · 重复 1</span>
+    </div>
+    <div id="hiddenRows"></div>
+  </div>
+
+  <div class="loading-strip" id="loadingStrip" hidden>
+    <span class="ring"></span><span id="loadingText">正在按相关性重排…</span>
+  </div>
+
+  <!-- 重排后的结果 -->
+  <div class="result-list" id="list" data-clean-list></div>
+
+  <!-- 无结果态（S3） -->
+  <div class="empty" id="emptyBlock" hidden>
+    <h2>这 42 条里没有一条和「魏晋南北朝 门阀 形成」字面相关</h2>
+    <p>已按分数补回 4 条最接近的，它们可能不是你要的。</p>
+    <div class="acts">
+      <button class="btn primary" id="toLenient">放宽到宽松档</button>
+      <button class="btn" id="showHiddenEmpty">查看被隐藏的 38 条</button>
+      <button class="btn" id="emptyToOfficial">回到官方结果</button>
+    </div>
+  </div>
+
+  <!-- 降级占位（S4：这里代表「原生结果原封不动」） -->
+  <div class="degraded-placeholder" id="degradedBlock" hidden>
+    ↓ 以下是 B 站原生结果，插件已完全撤出（未隐藏、未重排、未插入任何元素）
+  </div>
+
+</main>
+
+<!-- ========== 第二层：侧栏设置 ========== -->
+<aside class="drawer" id="drawer" aria-label="搜索结果净化 全部设置">
+  <div class="drawer-head">
+    <span class="t">设置</span>
+    <button class="x" id="closeDrawer" aria-label="关闭">✕</button>
+  </div>
+
+  <div class="group">
+    <div class="group-title">外观</div>
+    <div class="row" style="padding:8px 0;">
+      <div class="lbl">主题</div>
+      <div class="seg" data-seg="theme">
+        <button aria-pressed="true" data-v="light">浅色</button>
+        <button aria-pressed="false" data-v="dark">深色</button>
+      </div>
+    </div>
+    <div class="row" style="padding:8px 0;border-top:0;">
+      <div><div class="lbl">显示解释胶囊</div><div class="sub">关闭后仍需能从这里找回解释</div></div>
+      <button class="switch" aria-checked="true" role="switch"></button>
+    </div>
+    <div class="row" style="padding:8px 0;">
+      <div class="lbl">显示位移标记 <span style="color:var(--text-3)">原 #7 → 现 #1</span></div>
+      <button class="switch" aria-checked="true" role="switch"></button>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-title">排序</div>
+    <div class="row" style="padding:8px 0;">
+      <div class="lbl">偏好</div>
+      <div class="seg" data-seg="sort2">
+        <button aria-pressed="true" data-v="rel">相关</button>
+        <button aria-pressed="false" data-v="new">新鲜</button>
+        <button aria-pressed="false" data-v="qual">质量</button>
+      </div>
+    </div>
+    <div class="param"><div><div class="pn">时效衰减</div><div class="pd">教程类只损失 6%–12%</div></div><button class="switch" aria-checked="true" role="switch"></button></div>
+    <div class="param"><div><div class="pn">互动权重</div><div class="pd">调高 → 越像官方排序</div></div><span style="display:flex;align-items:center;gap:8px;"><input type="range" min="0" max="1.2" step="0.1" value="0.5" style="width:90px;"><span style="width:26px;text-align:right;">0.5</span></span></div>
+  </div>
+
+  <div class="group">
+    <div class="group-title">规则</div>
+    <div class="rule">
+      <button class="switch" aria-checked="true" role="switch"></button>
+      <div class="body"><div class="name">广告与投流 <span class="mode danger">隐藏</span></div>
+      <div class="hint">只看卡片角标，不看标题里有没有「广告」二字</div></div>
+    </div>
+    <div class="rule">
+      <button class="switch" aria-checked="true" role="switch"></button>
+      <div class="body"><div class="name">零字面相关 <span class="mode danger">隐藏</span></div>
+      <div class="hint">一个查询字都不沾的内容。可能误伤语义相关但字面不沾的结果</div></div>
+    </div>
+    <div class="rule">
+      <button class="switch" aria-checked="true" role="switch"></button>
+      <div class="body"><div class="name">重复搬运 <span class="mode">折叠</span></div>
+      <div class="hint">同标题只留一条，其余收进「另有 N 个相似结果」</div></div>
+    </div>
+    <div class="rule">
+      <button class="switch" aria-checked="true" role="switch"></button>
+      <div class="body"><div class="name">超短切片 <span class="mode">降权</span></div>
+      <div class="hint">45 秒以内且不像答案的，下沉但不删除</div></div>
+    </div>
+    <div class="rule">
+      <button class="switch" aria-checked="true" role="switch"></button>
+      <div class="body"><div class="name">作者多样性 <span class="mode">后移</span></div>
+      <div class="hint">前 10 条里同一 UP 主最多 2 条</div></div>
+    </div>
+    <div class="param" style="border-top:1px solid var(--line);">
+      <div><div class="pn">兜底：最少保留</div><div class="pd">过滤后不足时按分数补回</div></div>
+      <input class="num" value="6">
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-title">词表与名单</div>
+    <div class="row" style="padding:8px 0;"><div class="lbl">同义词</div><div class="val">150 条 ›</div></div>
+    <div class="row" style="padding:8px 0;"><div class="lbl">屏蔽词</div><div class="val">0 条 ›</div></div>
+    <div class="row" style="padding:8px 0;"><div class="lbl">按 UP 主屏蔽</div><div class="val">3 位 ›</div></div>
+    <div class="row" style="padding:8px 0;"><div class="lbl">白名单</div><div class="val">2 条 ›</div></div>
+  </div>
+
+  <div class="group" style="border-bottom:0;">
+    <details class="adv">
+      <summary>高级：数值参数</summary>
+      <div class="param"><div><div class="pn">bm25.idfFloor</div><div class="pd">调高 → 宽泛查询更偏向字面命中</div></div><input class="num" value="0.20"></div>
+      <div class="param"><div><div class="pn">field.title</div><div class="pd">标题字段权重，最强的一根杠杆</div></div><input class="num" value="3.0"></div>
+      <div class="param"><div><div class="pn">flow.minKeep</div><div class="pd">兜底条数</div></div><input class="num" value="6"></div>
+      <div class="param"><div><div class="pn">fetch.maxPages</div><div class="pd">最多采集几页</div></div><input class="num" value="4"></div>
+      <div style="margin-top:10px;display:flex;gap:8px;">
+        <button class="btn">导出解释日志</button>
+        <button class="btn">恢复默认</button>
+      </div>
+    </details>
+  </div>
+</aside>
+
+<!-- ========== 只读解释页 ========== -->
+<div class="mask" id="whyMask">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="whyTitle">
+    <h2 id="whyTitle">它是怎么排的</h2>
+    <p class="lead">不预测你喜欢什么 —— 只按你打的字，重排这一页。</p>
+
+    <h3>我做了什么</h3>
+    <ul>
+      <li>把这一页 42 条结果，按「标题/简介/标签里出现了你查询的哪些字」重新打分排序。</li>
+      <li>隐藏了 3 条：广告角标 1 条、一个查询字都不沾的 1 条、同标题搬运 1 条。</li>
+      <li>播放量只占 3%–6% 的权重。谁投得多，不会因此靠前。</li>
+    </ul>
+
+    <h3>四条规则</h3>
+    <ul>
+      <li><b>广告与投流</b>：只看卡片角标。标题里出现「广告」二字的正常内容不会被误杀。</li>
+      <li><b>零字面相关</b>：标题、简介、标签里一个查询字都没有 → 隐藏。可能误伤「意思相关但用词不同」的内容。</li>
+      <li><b>重复搬运</b>：同标题只留一条，其余折叠在「另有 3 个相似结果」里，随时可展开。</li>
+      <li><b>超短切片</b>：45 秒以内且不像答案的，只下沉，不删除。</li>
+    </ul>
+
+    <h3>我的局限</h3>
+    <div class="lim">
+      搜 1–2 个字的宽泛词（比如「原神」）时，几乎所有结果都沾边，相关性拉不开差距 —— 这时主要靠时效、质量和作者多样性，不要指望它能算准你想要什么。<br>
+      另外，语义相关但字面不沾的内容（搜「iPhone 清理」命中「苹果手机空间不足」）可能被误杀。遇到就切「宽松档」，或者在单条上点「这条其实不相关 / 恢复」来纠正我。
+    </div>
+
+    <div class="foot">
+      <button class="btn" id="closeWhy">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 原型控制台 ========== -->
+<div class="console">
+  <div class="ct">原型控制台 · 非产品部分</div>
+  <div class="cbtns">
+    <button data-state="normal" class="on">S1 默认</button>
+    <button data-state="loading">S5 重排中</button>
+    <button data-state="empty">S3 无结果</button>
+    <button data-state="degraded">S4 降级</button>
+    <button data-theme-btn="dark">深色</button>
+  </div>
+</div>
+
+<!-- ========== 交互标注 ========== -->
+<div class="notes">
+  <div class="notes-in">
+    <h3>交互要点（可在页面上逐条验证）</h3>
+    <ol>
+      <li><code>相关 82</code> 胶囊：点击展开 L2 解释面板；再点收起。面板内「这条其实不相关」会立即隐藏该条。</li>
+      <li>横幅上的 <code>隐藏 3 条 ▾</code>：展开被隐藏条目区，每条可单独「恢复」—— 恢复即回到官方位置。</li>
+      <li>横幅最右 <code>↩ 恢复官方顺序</code>：一次性撤出（含取消隐藏），横幅变为可撤销状态。</li>
+      <li>顶栏 <code>净</code> 图标：打开第一层 popup；其中「更多设置 ›」打开右侧第二层抽屉。两者共用同一份状态。</li>
+      <li>过滤强度三档：切换后横幅右侧出现 <code>已应用 · 严格档</code> 静默反馈（无 toast）。</li>
+      <li>左下控制台可切 S1/S5/S3/S4 与深色，用来检查每个状态的文案与版式。</li>
+      <li>S3 无结果态刻意保留三个出口（放宽 / 看被隐藏的 / 回官方），且补回条目标注 <code>相关 12 · 补回</code>。</li>
+      <li>S4 降级态整块撤出：无横幅计数、无胶囊、无隐藏区，只留一行说明 —— 验证「失败时不阻塞原生页面」。</li>
+      <li>把窗口缩到 940px 以下：横幅折行、解释面板由两列改上下堆叠、标题让出胶囊位置。</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   数据：与排序规则文档第 10.1 节的「iPhone 相册 去重」案例对齐
+   ============================================================ */
+const ITEMS = [
+  {
+    id:'v1', cover:'c1', title:'iPhone 相册去重教程，一次删掉 8000 张重复照片',
+    hl:'iPhone 相册去重教程',
+    desc:'用系统自带相册的「重复项目」+ 快捷指令，10 分钟清完，附前后对比截图。',
+    up:'数码小王', play:'128.4万', dm:'3821', dur:'12:36', tag:'教程',
+    rb:7, ra:1, score:82, mark:'phrase',
+    hits:[
+      {t:'「iPhone 相册」', w:'标题 · 短语命中', p:2.0},
+      {t:'「去重」', w:'标题 · 命中 2 次', p:7.6},
+      {t:'「教程」', w:'B 站高亮词', p:1.6}
+    ],
+    bars:[{k:'相关',v:12.6},{k:'高亮',v:1.6},{k:'时效',v:-0.9},{k:'互动',v:0.4}],
+    note:'发布 3 年前 · 教程类时效衰减 −0.9；与《iPhone 相册清理技巧》相似度 0.94，已折叠 1 条'
+  },
+  {
+    id:'v2', cover:'c2', title:'手机照片重复怎么清理？安卓苹果通用',
+    desc:'不讲原理，直接给三步操作，安卓/iOS 都能用。',
+    up:'效率研究所', play:'46.2万', dm:'1204', dur:'06:12', tag:'',
+    rb:5, ra:2, score:64, mark:'syn',
+    hits:[
+      {t:'「清理」', w:'同义扩展 ←「去重」', p:3.1},
+      {t:'「照片」', w:'标题', p:2.4},
+      {t:'「相册」', w:'简介', p:0.9}
+    ],
+    bars:[{k:'相关',v:8.9},{k:'同义',v:3.1},{k:'时效',v:-0.4},{k:'互动',v:0.5}],
+    note:'这条没有字面命中「去重」，是靠同义词「清理」扩进来的'
+  },
+  {
+    id:'v3', cover:'c3', title:'iPhone 相册「重复项目」到底怎么用？官方支持文档解读',
+    desc:'把 Apple 支持页里那段绕口的说明翻译成人话。',
+    up:'果壳笔记', play:'18.7万', dm:'402', dur:'08:41', tag:'',
+    rb:9, ra:3, score:58, mark:'',
+    hits:[
+      {t:'「iPhone 相册」', w:'标题 · 短语命中', p:2.0},
+      {t:'「相册」', w:'标题', p:2.6}
+    ],
+    bars:[{k:'相关',v:7.2},{k:'高亮',v:0.8},{k:'时效',v:-0.6},{k:'互动',v:0.3}],
+    note:'命中 2 个查询词，未命中「去重」'
+  },
+  {
+    id:'v4', cover:'c4', title:'iPhone 相册一键清理 App 实测：三个能用的、两个别装',
+    desc:'实测 5 款清理类 App，附隐私权限对比表。',
+    up:'App 显微镜', play:'92.1万', dm:'2011', dur:'15:08', tag:'',
+    rb:12, ra:4, score:55, mark:'',
+    hits:[
+      {t:'「相册」', w:'标题', p:2.6},
+      {t:'「iPhone」', w:'标题', p:1.4}
+    ],
+    bars:[{k:'相关',v:5.9},{k:'时效',v:-2.1},{k:'互动',v:0.7}],
+    note:'标题里的「清理」与「去重」不算同义（它指清理缓存），只按字面命中计分'
+  },
+  {
+    id:'v5', cover:'c5', title:'2026 年了，你的手机相册还在爆满吗？',
+    desc:'一个被说烂了的话题，但这次真的讲清楚了。',
+    up:'科技观察站', play:'312.6万', dm:'892', dur:'05:20', tag:'',
+    rb:1, ra:5, score:41, mark:'down',
+    hits:[{t:'「相册」', w:'标题', p:2.6}],
+    bars:[{k:'相关',v:4.1},{k:'时效',v:0},{k:'降权',v:-3.3},{k:'互动',v:0.6}],
+    note:'标题党模板 −0.8；播放 312 万但互动率 0.4%，降权 −1.0；只覆盖 1/3 查询词'
+  },
+  {
+    id:'v6', cover:'c6', title:'iPhone 17 Pro 上手体验：相机的 10 个细节',
+    desc:'这次长焦的提升比想象中大，但续航……',
+    up:'影像志', play:'204.3万', dm:'5432', dur:'22:47', tag:'',
+    rb:2, ra:6, score:33, mark:'down',
+    hits:[{t:'「iPhone」', w:'标题', p:1.4}],
+    bars:[{k:'相关',v:1.8},{k:'降权',v:-2.5},{k:'互动',v:0.8}],
+    note:'只命中「iPhone」，与「相册 去重」无关；这是最典型的「被推荐塞进来」的结果'
+  },
+  {
+    id:'v7', cover:'c7', title:'相册里的截图怎么批量整理？三套归档方案',
+    desc:'按时间、按来源、按项目，三种思路各有适用场景。',
+    up:'整理癖', play:'7.9万', dm:'163', dur:'09:12', tag:'',
+    rb:14, ra:7, score:30, mark:'',
+    hits:[{t:'「相册」', w:'标题', p:2.6}],
+    bars:[{k:'相关',v:3.4},{k:'时效',v:-0.8},{k:'互动',v:0.2}],
+    note:'命中「相册」，不命中「去重」'
+  },
+  {
+    id:'v8', cover:'c8', title:'安卓/iOS 通用相册整理思路：先分类，再删重',
+    desc:'先讲方法论再给工具，适合长期维护。',
+    up:'数字极简', play:'3.2万', dm:'61', dur:'11:03', tag:'',
+    rb:16, ra:8, score:28, mark:'',
+    hits:[
+      {t:'「相册」', w:'标题', p:2.6},
+      {t:'「删重」', w:'同义扩展 ←「去重」', p:1.5}
+    ],
+    bars:[{k:'相关',v:3.9},{k:'同义',v:1.5},{k:'互动',v:0.1}],
+    note:'播放很低但有同义命中，所以没被过滤'
+  }
+];
+
+/* 折叠组：同标题搬运 */
+const FOLDED = [
+  {t:'iPhone 相册去重教程，一次删掉 8000 张重复照片（搬运）', up:'搬运工阿杰', s:0.94},
+  {t:'【4K】iPhone 相册去重教程，一次删掉 8000 张重复照片', up:'画质提升计划', s:0.91},
+  {t:'iPhone 相册去重教程（无删减版）', up:'备份号', s:0.89}
+];
+
+/* 被隐藏条目 */
+const HIDDEN = [
+  {title:'iPhone 相册一键清理工具｜限时免费', why:'广告角标', kind:'广告', rb:3},
+  {title:'原神 4.2 版本抽卡实况（完整版）', why:'零字面相关', kind:'无关', rb:11},
+  {title:'iPhone 相册去重教程（搬运）', why:'与第 1 条相似度 0.91', kind:'重复', rb:15}
+];
+
+/* 无结果态：查询「魏晋南北朝 门阀 形成」，全部补回 */
+const EMPTY_ITEMS = [
+  {id:'e1', cover:'c3', title:'魏晋南北朝 30 分钟通史', up:'历史边角料', play:'88.2万', dm:'2103', dur:'31:20',
+   desc:'从三国到隋统一，一条线串起来。', rb:4, ra:1, score:12, mark:'keep',
+   hits:[{t:'「魏晋南北朝」', w:'标题', p:8.2}], bars:[{k:'相关',v:8.2},{k:'互动',v:0.6}],
+   note:'命中 1/3 查询词，字面相关度很低'},
+  {id:'e2', cover:'c8', title:'门阀士族与皇权：一个被误解的 300 年', up:'冷历史', play:'31.5万', dm:'760', dur:'24:18',
+   desc:'讲清门阀是怎么起来的，也怎么没的。', rb:18, ra:2, score:11, mark:'keep',
+   hits:[{t:'「门阀」', w:'标题', p:6.6}], bars:[{k:'相关',v:6.6},{k:'时效',v:-0.5}],
+   note:'只命中「门阀」，不命中「形成」'},
+  {id:'e3', cover:'c5', title:'中国通史 100 集 全（合集）', up:'纪录片搬运', play:'420.7万', dm:'1.2万', dur:'52:00',
+   desc:'按朝代顺序排列，适合当背景音。', rb:6, ra:3, score:8, mark:'keep',
+   hits:[{t:'「史」', w:'标题', p:1.1}], bars:[{k:'相关',v:1.1},{k:'降权',v:-1.0}],
+   note:'「三国演义」不算命中「魏晋南北朝」—— 这是本方案最容易误杀的一类'},
+  {id:'e4', cover:'c6', title:'三国演义 第 1 集', up:'经典剧场', play:'620.3万', dm:'3.4万', dur:'45:12',
+   desc:'滚滚长江东逝水。', rb:2, ra:4, score:6, mark:'keep',
+   hits:[], bars:[{k:'相关',v:0}],
+   note:'零字面命中，仅因兜底补回才出现在这里'}
+];
+
+/* ============================================================
+   状态
+   ============================================================ */
+const S = {
+  state:'normal',
+  official:false,
+  hidden: HIDDEN.map(h => ({...h, restored:false})),
+  firstUse:true,
+  openExplain: new Set(),
+  emptyHiddenOpen: false,
+  strength:'balanced',
+  foldOpen:false
+};
+
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const TOTAL = 42;   // 本次搜索采到的总条数（含未展示的）
+const bar      = $('#bar');
+const list      = $('#list');
+const hiddenPanel = $('#hiddenPanel');
+const emptyBlock  = $('#emptyBlock');
+const degradedBlock = $('#degradedBlock');
+const loadingStrip = $('#loadingStrip');
+const firstUseBar = $('#firstUseBar');
+
+/* ============================================================
+   渲染：结果列表
+   ============================================================ */
+function badgeHTML(it){
+  if (S.official || !it.mark) return '';
+  const tail = {phrase:'· 短语命中', syn:'· 同义', down:'· 降权', keep:'· 补回'}[it.mark] || '';
+  const cls  = {phrase:'mk-phrase', syn:'mk-syn', down:'mk-down', keep:'mk-keep'}[it.mark] || '';
+  const open = S.openExplain.has(it.id) ? 'true' : 'false';
+  return `<button class="badge ${cls}" aria-expanded="${open}" data-explain="${it.id}"
+            aria-label="相关度 ${it.score}，展开排序说明">
+            <span class="n">相关 ${it.score}</span><span class="tail">${tail}</span>
+          </button>`;
+}
+
+function explainHTML(it){
+  const open = S.openExplain.has(it.id);
+  const bars = it.bars.map(b => {
+    const max = Math.max(...it.bars.map(x => Math.abs(x.v)), 1);
+    const w = Math.abs(b.v) / max * 50;
+    const neg = b.v < 0;
+    const val = b.v === 0 ? '0' : (neg ? '−' + Math.abs(b.v).toFixed(1) : '+' + b.v.toFixed(1));
+    return `<div class="bar-row"><span class="k">${b.k}</span>
+      <span class="bar-track"><span class="bar-fill ${neg?'neg':''}" style="width:${w}%"></span></span>
+      <span class="v">${val}</span></div>`;
+  }).join('');
+
+  const hits = it.hits.length
+    ? it.hits.map(h => `<div class="hit"><span class="term">${h.t}</span>
+        <span class="where">${h.w}</span>
+        <span class="plus">+${h.p.toFixed(1)}</span></div>`).join('')
+    : `<div class="hit"><span class="term" style="color:var(--text-3)">没有任何命中</span></div>`;
+
+  return `<div class="explain" ${open?'':'hidden'} role="region" aria-label="排序说明">
+    <div>
+      <div class="ex-head"><span>命中</span>
+        <span class="pos">原 #${it.rb} → 现 <b>#${it.ra}</b></span></div>
+      ${hits}
+      <div class="ex-note">${it.note || ''}</div>
+    </div>
+    <div class="bars">
+      <div class="ex-head"><span>分数构成</span><span>单位：分</span></div>
+      ${bars}
+      <div class="ex-foot">
+        <button class="mini primary" data-restore-one="${it.id}">回到官方位置</button>
+        <button class="mini" data-hide-one="${it.id}">这条其实不相关</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function cardHTML(it, idx){
+  const shift = (S.official || !it.mark) ? '' :
+    `<button class="rank-shift">原 #${it.rb} → 现 #${it.ra}</button>`;
+  const backfill = it.mark === 'keep' ? `<p class="backfill-note">补回：与查询字面相关度很低</p>` : '';
+  return `<div class="item" style="order:${idx}" data-id="${it.id}">
+    <article class="card">
+      <div class="cover ${it.cover}"><span class="ph">封面</span><span class="dur">${it.dur}</span></div>
+      <div class="info">
+        ${backfill}
+        <h3 class="title">${it.title}</h3>
+        <p class="desc">${it.desc}</p>
+        <div class="meta">
+          <span class="up">UP ${it.up}</span><span class="sep"></span>
+          <span>${it.play} 播放</span><span class="sep"></span>
+          <span>${it.dm} 弹幕</span>
+          ${it.tag ? `<span class="tagline">${it.tag}</span>` : ''}
+          ${shift}
+        </div>
+      </div>
+      ${badgeHTML(it)}
+    </article>
+    ${explainHTML(it)}
+  </div>`;
+}
+
+function foldHTML(){
+  const rows = FOLDED.map(f =>
+    `<div class="fold-row"><span class="t">${f.t}</span>
+      <span>UP ${f.up}</span><span>相似度 ${f.s}</span></div>`).join('');
+  return `<div class="fold">
+    <button class="fold-head" id="foldHead">
+      <span class="chev ${S.foldOpen?'up':''}">▾</span>
+      另有 ${FOLDED.length} 个相似结果${S.foldOpen?'，已展开':'，点此展开'}
+    </button>
+    ${S.foldOpen ? `<div class="fold-list">${rows}</div>` : ''}
+  </div>`;
+}
+
+function renderList(){
+  const items = (S.state === 'empty') ? EMPTY_ITEMS : ITEMS;
+  const sorted = items.slice().sort((a,b) =>
+    S.official ? a.rb - b.rb : a.ra - b.ra);
+  let html = sorted.map((it, i) => cardHTML(it, i)).join('');
+  if (S.state === 'normal' || S.state === 'loading') html += foldHTML();
+  // 原生哨兵：滚筒加载的触发点，插件不隐藏它（设计说明 1.4-2）
+  html += `<div class="native-sentinel" style="height:1px;opacity:0" aria-hidden="true"></div>`;
+  list.innerHTML = html;
+}
+
+/* ============================================================
+   渲染：横幅 / 隐藏区 / 各状态
+   ============================================================ */
+function renderBar(){
+  bar.classList.remove('warnbar');
+
+  if (S.state === 'degraded'){
+    bar.classList.add('warnbar');
+    bar.innerHTML = `<span class="dot"></span>
+      <span class="bar-main">这次没能读取到结果列表，已显示 B 站原生结果</span>
+      <span class="spacer"></span>
+      <button class="ghost" id="retryBtn">重试</button>`;
+    bindBar();
+    return;
+  }
+
+  if (S.official){
+    bar.innerHTML = `<span class="dot" style="background:var(--text-3)"></span>
+      <span class="bar-main">已恢复 B 站官方顺序 · 本次搜索不再重排</span>
+      <span class="spacer"></span>
+      <button class="link" id="undoBtn">撤销</button>
+      <button class="ghost" id="recleanBtn">重新净化</button>`;
+    bindBar();
+    return;
+  }
+
+  if (S.state === 'empty'){
+    bar.innerHTML = `<span class="dot" style="background:var(--warn)"></span>
+      <span class="bar-main">没有找到字面相关的结果 · 已补回 4 条最接近的</span>
+      <span class="spacer"></span>
+      <button class="link" id="whyBtn">为什么？</button>
+      <button class="ghost" id="restoreBtn">↩ 回到官方结果</button>`;
+    bindBar();
+    return;
+  }
+
+  const n = S.hidden.filter(h => !h.restored).length;
+  bar.innerHTML = `<span class="dot"></span>
+    <span class="bar-main">已按相关性重排 <b>${TOTAL}</b> 条
+      · 隐藏 <button class="count" id="countBtn"><b>${n}</b> 条 <span class="chev ${hiddenPanel.hidden?'':'up'}">▾</span></button>
+    </span>
+    <span class="spacer"></span>
+    <button class="link" id="whyBtn">为什么？</button>
+    <button class="ghost" id="restoreBtn">↩ 恢复官方顺序</button>`;
+  bindBar();
+}
+
+function renderHidden(){
+  if (S.state === 'degraded' || S.official){ hiddenPanel.hidden = true; return; }
+
+  // 无结果态：默认收起，由「查看被隐藏的 38 条」打开
+  if (S.state === 'empty'){
+    hiddenPanel.hidden = !S.emptyHiddenOpen;
+    if (!S.emptyHiddenOpen) return;
+    $('#hiddenCount').textContent = 38;
+    $('#hiddenBreakdown').textContent = '广告 2 · 无关 33 · 重复 3';
+    $('#hiddenRows').innerHTML = S.hidden.map(hiddenRowHTML).join('') +
+      `<div class="hidden-row"><span class="why" style="color:var(--text-3);flex:1">其余 35 条略 —— 原型只列 3 条示例</span></div>`;
+    return;
+  }
+
+  const alive = S.hidden.filter(h => !h.restored);
+  $('#hiddenCount').textContent = alive.length;
+  const cnt = {广告:0, 无关:0, 重复:0};
+  alive.forEach(h => cnt[h.kind]++);
+  $('#hiddenBreakdown').textContent =
+    `广告 ${cnt.广告} · 无关 ${cnt.无关} · 重复 ${cnt.重复}`;
+  $('#hiddenRows').innerHTML = S.hidden.map(hiddenRowHTML).join('');
+}
+
+function hiddenRowHTML(h){
+  return `<div class="hidden-row ${h.restored?'done':''}">
+    <span class="why">${h.kind}</span>
+    <span class="t">${h.title}</span>
+    <span class="why" style="color:var(--text-3)">${h.why}</span>
+    <button class="undo" data-restore="${h.title}" ${h.restored?'disabled':''}>
+      ${h.restored?'已恢复':'恢复'}
+    </button>
+  </div>`;
+}
+
+function renderFirstUse(){
+  firstUseBar.hidden = !(S.firstUse && S.state === 'normal' && !S.official);
+}
+
+function render(){
+  const isDeg = S.state === 'degraded';
+  list.hidden = isDeg;
+  degradedBlock.hidden = !isDeg;
+  emptyBlock.hidden = !(S.state === 'empty' && !S.official);
+  loadingStrip.hidden = S.state !== 'loading';
+  if (S.state === 'loading') $('#loadingText').textContent = '正在按相关性重排…';
+
+  renderBar();
+  renderHidden();
+  renderFirstUse();
+  renderList();
+}
+
+/* ============================================================
+   事件
+   ============================================================ */
+function bindBar(){
+  const q = id => document.getElementById(id);
+  if (q('countBtn')) q('countBtn').onclick = () => {
+    hiddenPanel.hidden = !hiddenPanel.hidden;
+    renderBar();
+  };
+  if (q('whyBtn')) q('whyBtn').onclick = () => $('#whyMask').classList.add('open');
+  if (q('restoreBtn')) q('restoreBtn').onclick = () => { S.official = true; render(); };
+  if (q('undoBtn')) q('undoBtn').onclick = () => { S.official = false; render(); };
+  if (q('recleanBtn')) q('recleanBtn').onclick = () => { S.official = false; render(); };
+  if (q('retryBtn')) q('retryBtn').onclick = () => {
+    q('retryBtn').textContent = '正在重试…';
+    setTimeout(() => { S.state = 'normal'; render(); }, 700);
+  };
+}
+
+list.addEventListener('click', e => {
+  const badge = e.target.closest('[data-explain]');
+  if (badge){
+    e.stopPropagation();
+    const id = badge.dataset.explain;
+    S.openExplain.has(id) ? S.openExplain.delete(id) : S.openExplain.add(id);
+    renderList();
+    return;
+  }
+  const one = e.target.closest('[data-restore-one]');
+  if (one){
+    const id = one.dataset.restoreOne;
+    const it = (S.state==='empty'?EMPTY_ITEMS:ITEMS).find(x => x.id === id);
+    it.ra = it.rb;            // 单条 pin 回原位
+    S.openExplain.delete(id);
+    renderList();
+    return;
+  }
+  const hideOne = e.target.closest('[data-hide-one]');
+  if (hideOne){
+    const id = hideOne.dataset.hideOne;
+    const arr = (S.state==='empty'?EMPTY_ITEMS:ITEMS);
+    const i = arr.findIndex(x => x.id === id);
+    if (i > -1) arr.splice(i, 1);
+    render();
+    return;
+  }
+  const fold = e.target.closest('#foldHead');
+  if (fold){ S.foldOpen = !S.foldOpen; renderList(); }
+});
+
+$('#hiddenRows').addEventListener('click', e => {
+  const btn = e.target.closest('[data-restore]');
+  if (!btn || btn.disabled) return;
+  const h = S.hidden.find(x => x.title === btn.dataset.restore);
+  if (h){ h.restored = true; render(); }
+});
+
+$('#whyMask').addEventListener('click', e => {
+  if (e.target.id === 'whyMask' || e.target.id === 'closeWhy')
+    $('#whyMask').classList.remove('open');
+});
+
+/* 首次使用提示 */
+$('#dismissFirst').onclick = () => { S.firstUse = false; render(); };
+
+/* 无结果态：展开被隐藏的 38 条 */
+$('#showHiddenEmpty').onclick = () => {
+  S.emptyHiddenOpen = !S.emptyHiddenOpen;
+  render();
+  if (S.emptyHiddenOpen) hiddenPanel.scrollIntoView({behavior:'smooth', block:'center'});
+};
+
+/* 无结果态：放宽到宽松档（同一查询下把「隐藏」降级为「沉底」） */
+$('#toLenient').onclick = () => {
+  S.state = 'normal';
+  S.hidden.forEach(h => { h.restored = true; });
+  S.strength = 'lenient';
+  $('#strengthSub').textContent = '仅把无关内容沉底，不隐藏';
+  $$('[data-seg="strength"] button').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.v === 'lenient')));
+  render();
+};
+
+/* 无结果态：回到官方结果 */
+$('#emptyToOfficial').onclick = () => { S.official = true; render(); };
+
+/* popup 与抽屉 */
+$('#pluginBtn').onclick = e => { e.stopPropagation(); $('#popup').classList.toggle('open'); };
+document.addEventListener('click', e => {
+  if (!e.target.closest('#popup') && !e.target.closest('#pluginBtn'))
+    $('#popup').classList.remove('open');
+});
+$('#openDrawer').onclick = () => { $('#drawer').classList.add('open'); $('#popup').classList.remove('open'); };
+$('#closeDrawer').onclick = () => $('#drawer').classList.remove('open');
+$('#restoreFromPopup').onclick = () => { S.official = true; $('#popup').classList.remove('open'); render(); };
+
+/* 分段控件 & 开关 */
+$$('.seg').forEach(seg => {
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    if (seg.dataset.seg === 'strength'){
+      S.strength = b.dataset.v;
+      const map = {strict:'隐藏零相关与广告，宁可少留', balanced:'隐藏零相关与广告', lenient:'仅把无关内容沉底，不隐藏'};
+      $('#strengthSub').textContent = map[S.strength];
+      const label = {strict:'严格档', balanced:'平衡档', lenient:'宽松档'}[S.strength];
+      flash(`已应用 · ${label}`);
+    }
+    if (seg.dataset.seg === 'theme'){
+      document.documentElement.dataset.theme = b.dataset.v;
+      const btn = $('[data-theme-btn]');
+      btn.textContent = b.dataset.v === 'dark' ? '浅色' : '深色';
+      btn.dataset.themeBtn = b.dataset.v === 'dark' ? 'light' : 'dark';
+    }
+  });
+});
+
+$$('.switch').forEach(sw => {
+  sw.addEventListener('click', () => {
+    const on = sw.getAttribute('aria-checked') === 'true';
+    sw.setAttribute('aria-checked', String(!on));
+    if (sw.dataset.switch === 'master'){
+      // 关掉总开关 = 暂停净化、回到原生顺序；再打开 = 恢复重排
+      S.official = on;
+      render();
+    }
+  });
+});
+
+/* 静默反馈：3 秒后消失，不做 toast */
+let flashTimer;
+function flash(text){
+  let el = document.getElementById('flash');
+  if (!el){
+    el = document.createElement('span');
+    el.id = 'flash';
+    el.style.cssText = 'font-size:12px;color:var(--text-3);margin-left:4px;';
+    bar.appendChild(el);
+  }
+  el.textContent = text;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { el.textContent = ''; }, 3000);
+}
+
+/* 原型控制台 */
+$$('[data-state]').forEach(b => {
+  b.onclick = () => {
+    $$('[data-state]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    S.state = b.dataset.state;
+    S.official = false;
+    S.emptyHiddenOpen = false;
+    hiddenPanel.hidden = true;
+    render();
+  };
+});
+$('[data-theme-btn]').onclick = e => {
+  const btn = e.currentTarget;
+  const next = btn.dataset.themeBtn === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  btn.dataset.themeBtn = next === 'dark' ? 'light' : 'dark';
+  btn.textContent = next === 'dark' ? '浅色' : '深色';
+  const seg = document.querySelector('[data-seg="theme"]');
+  seg.querySelectorAll('button').forEach(x =>
+    x.setAttribute('aria-pressed', String(x.dataset.v === next)));
+};
+
+/* 键盘：Esc 关闭浮层 */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  $('#whyMask').classList.remove('open');
+  $('#drawer').classList.remove('open');
+  $('#popup').classList.remove('open');
+});
+
+/* 初始渲染 */
+render();
+</script>
+</body>
+</html>
